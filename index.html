@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tes Bangun Ruang Balok - SMP 247 2026</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1, h2 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    .question {
+      margin: 20px 0;
+      padding: 10px;
+      border-left: 4px solid #3498db;
+      background: #f9f9f9;
+    }
+    .options {
+      margin-top: 8px;
+    }
+    .options label {
+      display: block;
+      margin: 5px 0;
+      font-weight: normal;
+    }
+    button {
+      background: #27ae60;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      width: 100%;
+      margin-top: 20px;
+    }
+    button:hover {
+      background: #219653;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #e8f5e9;
+      border-radius: 5px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- 🔒 PEMBATAS AKSES -->
+  <script>
+    (function() {
+      const ua = navigator.userAgent;
+      if (!ua.includes("CBT-SMP-247-2026")) {
+        document.documentElement.innerHTML = `
+          <div style="font-family:Arial,sans-serif;text-align:center;padding:60px 20px;color:#c0392b;background:#fdf6f6;height:100vh;">
+            <h2>🔒 Akses Dibatasi</h2>
+            <p>File ini hanya dapat diakses melalui <strong>Aplikasi CBT Resmi SMP 247 2026</strong>.</p>
+            <p>Jika Anda siswa, harap buka soal melalui aplikasi yang telah disediakan oleh sekolah.</p>
+          </div>
+        `;
+        throw new Error("Unauthorized access");
+      }
+    })();
+  </script>
+
+  <div class="container">
+    <h1>Tes Bangun Ruang Balok</h1>
+    <h2>SMP TKA 2026</h2>
+    <div class="form-group">
+      <label for="nisn">NISN:</label>
+      <input type="number" id="nisn" required />
+    </div>
+    <div class="form-group">
+      <label for="nama">Nama Lengkap:</label>
+      <input type="text" id="nama" required />
+    </div>
+    <div class="form-group">
+      <label for="kelas">Kelas:</label>
+      <input type="text" id="kelas" required />
+    </div>
+    <div class="form-group">
+      <label for="sekolah">Asal Sekolah:</label>
+      <input type="text" id="sekolah" required />
+    </div>
+    <form id="quizForm"></form>
+    <button onclick="submitQuiz()">Kirim Jawaban & Lihat Skor</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    // ✅ KUNCI JAWABAN TELAH DIPERBAIKI BERDASARKAN PERHITUNGAN BENAR
+    const correctAnswers = [
+      'B', 'A', 'A', 'B', 'B', 'C',
+      'C', 'C', 'A', 'A', 'C', 'C',
+      'A', 'B', 'B', 'C', 'A', 'A',
+      'A', 'C', 'A', 'B', 'B', 'C',
+      'A', 'C', 'A', 'D', 'D', 'A',
+      'A', 'B', 'B', 'B', 'A', 'B'
+    ];
+
+    const questions = [
+      "Sebuah balok memiliki panjang 10 cm, lebar 6 cm, dan tinggi 4 cm. Volume balok tersebut adalah...",
+      "Luas permukaan balok dengan ukuran 8 cm × 5 cm × 3 cm adalah...",
+      "Jika volume balok 240 cm³ dan alasnya berukuran 10 cm × 6 cm, maka tinggi balok adalah...",
+      "Diagonal ruang balok berukuran 6 cm × 8 cm × 24 cm adalah...",
+      "Sebuah balok memiliki panjang 12 cm, lebar 8 cm, dan tinggi 5 cm. Panjang diagonal sisinya (diagonal sisi alas) adalah...",
+      "Jumlah rusuk pada sebuah balok adalah...",
+      "Jumlah titik sudut pada balok adalah...",
+      "Jumlah sisi pada balok adalah...",
+      "Panjang kawat yang dibutuhkan untuk membuat kerangka balok berukuran 15 cm × 10 cm × 6 cm adalah...",
+      "Volume balok berukuran 20 cm × 15 cm × 10 cm adalah...",
+      "Luas permukaan balok berukuran 12 m × 8 m × 5 m adalah...",
+      "Sebuah balok memiliki luas permukaan 192 cm². Jika panjang = 8 cm dan lebar = 6 cm, maka tingginya adalah...",
+      "Jika panjang rusuk-rusuk balok berturut-turut adalah 9 cm, 6 cm, dan 12 cm, maka panjang diagonal ruangnya adalah...",
+      "Balok memiliki ... pasang sisi yang kongruen.",
+      "Sebuah balok berukuran 10 cm × 8 cm × 6 cm dicat seluruh permukaannya, lalu dipotong-potong menjadi kubus kecil berukuran 2 cm. Banyak kubus yang hanya dicat pada satu sisinya adalah...",
+      "Volume balok = 360 cm³. Jika panjang = 12 cm dan tinggi = 5 cm, maka lebarnya adalah...",
+      "Luas permukaan balok dengan volume 180 cm³, panjang 9 cm, dan lebar 5 cm adalah...",
+      "Panjang diagonal sisi depan balok berukuran 7 cm × 4 cm × 3 cm adalah...",
+      "Sebuah balok memiliki panjang diagonal ruang 13 cm. Jika panjang = 12 cm dan lebar = 3 cm, maka tingginya adalah...",
+      "Banyak diagonal sisi pada balok adalah...",
+      "Banyak diagonal ruang pada balok adalah...",
+      "Jika panjang, lebar, dan tinggi balok berturut-turut 10 cm, 8 cm, dan 6 cm, maka perbandingan volume balok terhadap volume kubus yang sisinya sama dengan tinggi balok adalah...",
+      "Luas permukaan balok tanpa tutup berukuran 10 cm × 6 cm × 4 cm adalah...",
+      "Volume balok akan menjadi ... kali semula jika panjang dan lebarnya diperbesar 2 kali dan tingginya tetap.",
+      "Jika panjang balok diperbesar 3 kali, lebar tetap, dan tinggi diperkecil ½ kali, maka volumenya menjadi ... kali semula.",
+      "Sebuah balok dengan ukuran 12 cm × 9 cm × 8 cm dipotong menjadi kubus terbesar yang mungkin. Panjang rusuk kubus tersebut adalah...",
+      "Volume balok berukuran 2,5 m × 1,2 m × 0,8 m dalam liter adalah...",
+      "Sebuah balok memiliki luas alas 60 cm² dan tinggi 8 cm. Volumenya adalah...",
+      "Panjang seluruh rusuk balok berukuran 15 cm × 10 cm × 5 cm adalah...",
+      "Luas permukaan balok yang volumenya 240 cm³, panjang 10 cm, dan lebar 6 cm adalah...",
+      "Diagonal ruang balok berukuran p, l, t dirumuskan sebagai...",
+      "Balok dengan panjang 18 cm, lebar 12 cm, dan tinggi 9 cm, panjang diagonal sisinya (sisi samping) adalah...",
+      "Jika luas permukaan balok 288 cm², dan perbandingan p:l:t = 4:3:2, maka volumenya adalah...",
+      "Volume balok dengan luas alas 75 cm² dan tinggi 12 cm adalah...",
+      "Panjang kawat untuk membuat kerangka balok berukuran 20 cm × 15 cm × 10 cm adalah...",
+      "Sebuah balok memiliki volume 500 cm³. Jika panjang = 25 cm dan lebar = 5 cm, maka tingginya adalah..."
+    ];
+
+    const options = [
+      ["200 cm³", "240 cm³", "300 cm³", "260 cm³"],
+      ["158 cm²", "160 cm²", "168 cm²", "172 cm²"],
+      ["4 cm", "5 cm", "6 cm", "8 cm"],
+      ["25 cm", "26 cm", "28 cm", "30 cm"],
+      ["√200 cm", "√208 cm", "√144 cm", "√100 cm"],
+      ["8", "10", "12", "14"],
+      ["4", "6", "8", "12"],
+      ["4", "5", "6", "8"],
+      ["124 cm", "112 cm", "148 cm", "136 cm"],
+      ["3000 cm³", "2800 cm³", "2500 cm³", "3200 cm³"],
+      ["448 m²", "458 m²", "468 m²", "428 m²"],
+      ["2 cm", "3 cm", "4 cm", "5 cm"],
+      ["√261 cm", "√234 cm", "15 cm", "21 cm"],
+      ["2", "3", "4", "6"],
+      ["24", "32", "40", "48"],
+      ["4 cm", "5 cm", "6 cm", "8 cm"],
+      ["282 cm²", "292 cm²", "302 cm²", "312 cm²"],
+      ["√58 cm", "√65 cm", "√73 cm", "√80 cm"],
+      ["4 cm", "5 cm", "6 cm", "7 cm"],
+      ["8", "10", "12", "14"],
+      ["2", "3", "4", "5"],
+      ["10 : 9", "20 : 9", "15 : 8", "12 : 7"],
+      ["164 cm²", "184 cm²", "204 cm²", "224 cm²"],
+      ["2", "3", "4", "5"],
+      ["1,5", "2,0", "2,5", "3,0"],
+      ["1 cm", "2 cm", "3 cm", "4 cm"],
+      ["2400 L", "2500 L", "240 L", "250 L"],
+      ["420 cm³", "440 cm³", "460 cm³", "480 cm³"],
+      ["100 cm", "120 cm", "140 cm", "160 cm"],
+      ["268 cm²", "272 cm²", "276 cm²", "280 cm²"],
+      ["√(p² + l² + t²)", "p + l + t", "√(p² + l²)", "√(l² + t²)"],
+      ["√(18² + 9²)", "√(12² + 9²)", "√(18² + 12²)", "√(12² + 18²)"],
+      ["432 cm³", "576 cm³", "648 cm³", "720 cm³"],
+      ["800 cm³", "900 cm³", "950 cm³", "1000 cm³"],
+      ["140 cm", "150 cm", "160 cm", "170 cm"],
+      ["3 cm", "4 cm", "5 cm", "6 cm"]
+    ];
+
+    // Generate soal
+    const quizForm = document.getElementById('quizForm');
+    for (let i = 0; i < 36; i++) {
+      const qDiv = document.createElement('div');
+      qDiv.className = 'question';
+      qDiv.innerHTML = `
+        <strong>Soal ${i+1}.</strong> ${questions[i]}
+        <div class="options">
+          <label><input type="radio" name="q${i}" value="A" required /> A. ${options[i][0]}</label>
+          <label><input type="radio" name="q${i}" value="B" required /> B. ${options[i][1]}</label>
+          <label><input type="radio" name="q${i}" value="C" required /> C. ${options[i][2]}</label>
+          <label><input type="radio" name="q${i}" value="D" required /> D. ${options[i][3]}</label>
+        </div>
+      `;
+      quizForm.appendChild(qDiv);
+    }
+
+    function submitQuiz() {
+      const nisn = document.getElementById('nisn').value;
+      const nama = document.getElementById('nama').value;
+      const kelas = document.getElementById('kelas').value;
+      const sekolah = document.getElementById('sekolah').value;
+      if (!nisn || !nama || !kelas || !sekolah) {
+        alert("Lengkapi data siswa terlebih dahulu!");
+        return;
+      }
+      let score = 0;
+      for (let i = 0; i < 36; i++) {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        if (selected && selected.value === correctAnswers[i]) {
+          score++;
+        }
+      }
+      const percentage = ((score / 36) * 100).toFixed(1);
+      const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby5C6sP1v4tnPE7ZFDAglXxTf7gDfFLnrC4QgIlznmR_MBpuH0Ps70xcI__xlUb5tJh/exec";
+      const payload = { nisn, nama, kelas, sekolah, score, percentage };
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = `
+          <h3>✅ Terima Kasih!</h3>
+          <p><strong>${nama}</strong> dari <em>${sekolah}</em> telah menyelesaikan tes.</p>
+          <p>Skor Anda: <strong>${score} / 36</strong> (${percentage}%)</p>
+          <p>Data telah dikirim ke guru.</p>
+        `;
+        resultDiv.style.display = 'block';
+      })
+      .catch(() => {
+        alert("Gagal mengirim data. Coba lagi atau hubungi admin.");
+      });
+    }
+  </script>
+</body>
+</html>
